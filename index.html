@@ -1450,9 +1450,14 @@ const CLIENT_ID = "341099016671-lbd77j9t276tg83860d71aghh8m0asti.apps.googleuser
 const SHEET_ID = "1CoKpMXOflm4XbRIAD0izfMKNVl3523CD1B1EYM9j35A";
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 let tokenClient, accessToken = "", expiresAt = 0, expiryTimer, generation = 0;
+// Remember only a non-secret preference, never an OAuth token or password.
+const sessionKey='walletPreviouslyAuthorized';
+function remembered(){try{return localStorage.getItem(sessionKey)==='yes';}catch(e){return false;}}
+function remember(on){try{if(on)localStorage.setItem(sessionKey,'yes');else localStorage.removeItem(sessionKey);}catch(e){}}
+function loginLabel(){el('loginButton').textContent=remembered()?'Reconnect Wallet':'Continue with Google';}
 function gate(message){
  generation++; accessToken=""; clearTimeout(expiryTimer); transactions=[]; selected=null; budgetLimit=0; dataRequest++; budgetRequest++; saving=false; deleting=false;
- document.querySelector('.container').hidden=true; document.querySelector('.nav').hidden=true; el('loginGate').hidden=false; el('loginStatus').textContent=message; el('loginButton').disabled=!tokenClient; closeMenu();
+ document.querySelector('.container').hidden=true; document.querySelector('.nav').hidden=true; el('loginGate').hidden=false; el('loginStatus').textContent=message; el('loginButton').disabled=!tokenClient; loginLabel(); closeMenu();
  el('saveButton').disabled=false; el('saveButton').textContent='Save Transaction'; el('budgetMonth').disabled=false; el('budgetAmount').value=''; el('description').value=''; el('amount').value=''; el('editId').value=''; clearFilters(); renderDashboard();
 }
 function initWallet(){window.addEventListener('load',()=>{
@@ -1460,15 +1465,15 @@ function initWallet(){window.addEventListener('load',()=>{
  tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:async r=>{
  if(r.error||!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){gate('Write permission is required. Please sign in again.');return;}
  accessToken=r.access_token; expiresAt=Date.now()+Number(r.expires_in||3600)*1000; const g=++generation;
- try{await readRows('Transactions!A1:I1'); if(g!==generation)return; el('loginGate').hidden=true; document.querySelector('.container').hidden=false; document.querySelector('.nav').hidden=false; showPage('home'); loadData(); expiryTimer=setTimeout(()=>gate('Session expired. Please sign in again.'),Math.max(0,expiresAt-Date.now()));}catch(e){gate(e.message);}
- },error_callback:e=>gate('Login error: '+e.type)}); el('loginButton').disabled=false; el('loginStatus').textContent='Please sign in to your family wallet.';
+ try{await readRows('Transactions!A1:I1'); if(g!==generation)return; remember(true); clearTimeout(expiryTimer); el('loginGate').hidden=true; document.querySelector('.container').hidden=false; document.querySelector('.nav').hidden=false; showPage('home'); loadData(); expiryTimer=setTimeout(()=>gate('Session expired. Tap Reconnect Wallet.'),Math.max(0,expiresAt-Date.now()));}catch(e){gate(e.message);}
+ },error_callback:e=>gate('Login error: '+e.type)}); el('loginButton').disabled=false; loginLabel(); el('loginStatus').textContent=remembered()?'Tap Reconnect to reuse your Google session.':'Please sign in to your family wallet.';
  });}
-function loginWallet(){if(tokenClient)tokenClient.requestAccessToken({prompt:'select_account'});}
-function logoutWallet(){const t=accessToken;gate('You have been logged out.');if(t)google.accounts.oauth2.revoke(t,()=>{});}
+function loginWallet(){if(tokenClient)tokenClient.requestAccessToken({prompt:remembered()?'':'select_account'});}
+function logoutWallet(){const t=accessToken;remember(false);gate('You have been logged out.');if(t)google.accounts.oauth2.revoke(t,()=>{});}
 async function api(path,method='GET',body){
- if(!accessToken||Date.now()>=expiresAt){gate('Session expired. Please sign in again.');throw Error('Session expired.');}
+ if(!accessToken||Date.now()>=expiresAt){gate('Session expired. Tap Reconnect Wallet.');throw Error('Session expired.');}
  const g=generation; const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+path,{method,headers:{Authorization:'Bearer '+accessToken,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});
- if(g!==generation)throw Error('Session changed.'); if(r.status===401){gate('Session expired. Please sign in again.');throw Error('Session expired.');} if(!r.ok)throw Error('Google Sheets error '+r.status+'. Check permissions or retry.'); return r.json();
+ if(g!==generation)throw Error('Session changed.'); if(r.status===401){gate('Session expired. Tap Reconnect Wallet.');throw Error('Session expired.');} if(!r.ok)throw Error('Google Sheets error '+r.status+'. Check permissions or retry.'); return r.json();
 }
 const rangePath=r=>'/values/'+encodeURIComponent(r);
 async function readRows(r){return (await api(rangePath(r)+'?valueRenderOption=UNFORMATTED_VALUE')).values||[];}
@@ -1493,6 +1498,9 @@ el("budgetMonth").value = today().slice(0,7);
 updateCategories();
 
 initWallet();
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible' && accessToken && Date.now()>=expiresAt)gate('Session expired. Tap Reconnect Wallet.');
+});
 
 </script>
 
