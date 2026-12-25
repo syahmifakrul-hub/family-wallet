@@ -3,40 +3,299 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#7545AB">
 
-<title>A 💜 S Wallet</title>
+<title>Amilah 💜 Syahmi Wallet</title>
 
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon"
+ href="./apple-touch-icon.png">
+
+<link rel="icon" type="image/png"
+ href="./apple-touch-icon.png">
+
+<script src="https://accounts.google.com/gsi/client"
+ async defer></script>
 
 <style>
-body {
-    margin: 0;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #ede0ff, #a77bdc);
-    font-family: Arial, sans-serif;
-    text-align: center;
-    color: #54258c;
+* {
+ box-sizing: border-box;
 }
+
+body {
+ margin: 0;
+ min-height: 100dvh;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ background: linear-gradient(135deg,#EDE0FF,#A77BDC);
+ font-family: -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ color: #43266B;
+ padding: 24px;
+}
+
+.card {
+ width: 100%;
+ max-width: 400px;
+ background: white;
+ padding: 30px;
+ border-radius: 28px;
+ text-align: center;
+ box-shadow: 0 15px 40px #54258C25;
+}
+
 img {
-    width: 120px;
-    border-radius: 28px;
+ width: 100px;
+ border-radius: 25px;
+}
+
+button {
+ width: 100%;
+ padding: 15px;
+ border: 0;
+ border-radius: 14px;
+ background: #7545AB;
+ color: white;
+ font-size: 16px;
+ font-weight: bold;
+ margin-top: 12px;
+ cursor: pointer;
+}
+
+button:disabled {
+ opacity: .5;
+}
+
+#status {
+ font-size: 14px;
+ line-height: 1.6;
+ overflow-wrap: anywhere;
+}
+
+.balance {
+ font-size: 30px;
+ font-weight: bold;
+ margin: 20px 0;
+}
+
+small {
+ color: #9275B0;
 }
 </style>
 </head>
 
 <body>
-<div>
-    <img src="./apple-touch-icon.png">
-    <h2>Amilah 💜 Syahmi Wallet</h2>
-    <p>Welcome to our family wallet</p>
-    <p>V3.0 • Icon Test</p>
+
+<div class="card">
+
+ <img src="./apple-touch-icon.png" alt="Wallet">
+
+ <h2>Amilah 💜 Syahmi Wallet</h2>
+
+ <p>Together, we grow.</p>
+
+ <button id="login" onclick="login()" disabled>
+  Continue with Google
+ </button>
+
+ <p id="status">Loading Google Login...</p>
+
+ <div id="dashboard" hidden>
+
+  <small>Recorded Family Balance</small>
+
+  <div class="balance" id="balance">
+   RM 0.00
+  </div>
+
+  <p id="total"></p>
+
+  <button onclick="loadData()">
+   Refresh Database
+  </button>
+
+  <button onclick="logout()">
+   Logout
+  </button>
+
+ </div>
+
+ <small>V3.0 — Database Connection Test</small>
+
 </div>
+
+<script>
+
+const CLIENT_ID =
+ "341099016671-lbd77j9t276tg83860d71aghh8m0asti.apps.googleusercontent.com";
+
+const SPREADSHEET_ID =
+ "1CoKpMXOflm4XbRIAD0izfMKNVl3523CD1B1EYM9j35A";
+
+let tokenClient;
+let accessToken = "";
+
+const el = id => document.getElementById(id);
+
+function status(message) {
+ el("status").textContent = message;
+}
+
+window.addEventListener("load", () => {
+
+ if (!window.google?.accounts?.oauth2) {
+  status("Google Login unavailable. Please refresh.");
+  return;
+ }
+
+ tokenClient = google.accounts.oauth2.initTokenClient({
+
+  client_id: CLIENT_ID,
+
+  scope:
+   "https://www.googleapis.com/auth/spreadsheets.readonly",
+
+  callback: async response => {
+
+   if (response.error || !response.access_token) {
+    status("Google Login failed.");
+    return;
+   }
+
+   accessToken = response.access_token;
+
+   el("login").hidden = true;
+
+   await loadData();
+  },
+
+  error_callback: error => {
+   status("Login error: " + error.type);
+  }
+
+ });
+
+ el("login").disabled = false;
+
+ status("Please sign in to your family wallet.");
+
+});
+
+function login() {
+
+ tokenClient.requestAccessToken({
+  prompt: "select_account"
+ });
+
+}
+
+async function loadData() {
+
+ if (!accessToken) return;
+
+ status("Connecting to Google Sheets...");
+
+ try {
+
+  const range = encodeURIComponent("Transactions!A2:I");
+
+  const url =
+   "https://sheets.googleapis.com/v4/spreadsheets/" +
+   SPREADSHEET_ID + "/values/" + range;
+
+  const response = await fetch(url, {
+
+   headers: {
+    Authorization: "Bearer " + accessToken
+   },
+
+   cache: "no-store"
+
+  });
+
+  if (!response.ok) {
+
+   if (response.status === 401) {
+    accessToken = "";
+    el("login").hidden = false;
+    el("dashboard").hidden = true;
+    throw new Error("Session expired. Please sign in again.");
+   }
+
+   if (response.status === 403) {
+    throw new Error("Access denied. Check Google Sheets permission.");
+   }
+
+   throw new Error("Database error: " + response.status);
+
+  }
+
+  const data = await response.json();
+
+  const rows = (data.values || [])
+   .filter(row => row[0]);
+
+  let balance = 0;
+
+  rows.forEach(row => {
+
+   const amount = Number(
+    String(row[6] || 0).replace(/,/g,"")
+   ) || 0;
+
+   if (row[3] === "Income") balance += amount;
+   if (row[3] === "Expense") balance -= amount;
+
+  });
+
+  el("balance").textContent =
+   balance.toLocaleString("en-MY", {
+    style: "currency",
+    currency: "MYR"
+   });
+
+  el("total").textContent =
+   rows.length + " transactions found";
+
+  el("dashboard").hidden = false;
+
+  status("✓ Database connected successfully");
+
+ } catch (error) {
+
+  el("dashboard").hidden = true;
+  el("balance").textContent = "RM 0.00";
+  el("total").textContent = "";
+  el("login").hidden = false;
+  status(error.message);
+
+ }
+
+}
+
+function logout() {
+
+ const oldToken = accessToken;
+
+ accessToken = "";
+
+ el("dashboard").hidden = true;
+ el("login").hidden = false;
+ el("balance").textContent = "RM 0.00";
+ el("total").textContent = "";
+
+ if (oldToken) {
+  google.accounts.oauth2.revoke(oldToken, () => {});
+ }
+
+ status("You have been logged out.");
+
+}
+
+</script>
+
 </body>
 </html>
