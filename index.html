@@ -3,297 +3,1496 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<title>Amilah 💜 Syahmi Wallet</title>
+
+<link rel="apple-touch-icon" sizes="180x180"
+ href="./apple-touch-icon.png">
+
+<link rel="icon" type="image/png" sizes="180x180"
+ href="./apple-touch-icon.png">
+
+
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amilah 💜 Syahmi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7545AB">
 
-<title>Amilah 💜 Syahmi Wallet</title>
-
-<link rel="apple-touch-icon"
- href="./apple-touch-icon.png">
-
-<link rel="icon" type="image/png"
- href="./apple-touch-icon.png">
-
-<script src="https://accounts.google.com/gsi/client"
- async defer></script>
-
 <style>
-* {
- box-sizing: border-box;
+:root{
+ --bg:#F5EFFB;
+ --card:#FFFFFF;
+ --text:#43266B;
+ --muted:#9275B0;
+ --purple:#7545AB;
+ --soft:#EADDF8;
+ --line:#EEE5F6;
+ --green:#22966A;
+ --red:#D04F7A;
 }
 
-body {
- margin: 0;
- min-height: 100dvh;
- display: flex;
- align-items: center;
- justify-content: center;
- background: linear-gradient(135deg,#EDE0FF,#A77BDC);
- font-family: -apple-system,BlinkMacSystemFont,Arial,sans-serif;
- color: #43266B;
- padding: 24px;
+body.dark{
+ --bg:#191321;
+ --card:#292035;
+ --text:#F1E5FF;
+ --muted:#BFA8D5;
+ --purple:#9664CE;
+ --soft:#3E2D50;
+ --line:#44364F;
+ --green:#64D5A4;
+ --red:#FF91AD;
 }
 
-.card {
- width: 100%;
- max-width: 400px;
- background: white;
- padding: 30px;
- border-radius: 28px;
- text-align: center;
- box-shadow: 0 15px 40px #54258C25;
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
 }
 
-img {
- width: 100px;
- border-radius: 25px;
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,
+ "Segoe UI",sans-serif;
 }
 
-button {
- width: 100%;
- padding: 15px;
- border: 0;
- border-radius: 14px;
- background: #7545AB;
- color: white;
- font-size: 16px;
- font-weight: bold;
- margin-top: 12px;
- cursor: pointer;
+.container{
+ max-width:620px;
+ margin:auto;
+ padding:22px 18px calc(110px + env(safe-area-inset-bottom));
+ padding-top:max(22px,env(safe-area-inset-top));
 }
 
-button:disabled {
- opacity: .5;
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:18px;
 }
 
-#status {
- font-size: 14px;
- line-height: 1.6;
- overflow-wrap: anywhere;
+.brand{
+ font-size:16px;
+ font-weight:800;
+ color:var(--purple);
 }
 
-.balance {
- font-size: 30px;
- font-weight: bold;
- margin: 20px 0;
+h1{
+ font-size:27px;
+ margin:8px 0 5px;
+ letter-spacing:-.7px;
 }
 
-small {
- color: #9275B0;
+h2{
+ font-size:18px;
+ margin:0 0 15px;
+}
+
+small,.muted{
+ color:var(--muted);
+}
+
+.card{
+ background:var(--card);
+ border-radius:22px;
+ padding:19px;
+ margin-bottom:15px;
+ box-shadow:0 5px 20px #7040A009;
+}
+
+.hero{
+ background:linear-gradient(135deg,#4C247D,#A16BD0);
+ color:white;
+ padding:25px;
+ border-radius:27px;
+ margin-bottom:18px;
+ box-shadow:0 12px 25px #7040A035;
+}
+
+.hero small{
+ color:#EAD9FF;
+}
+
+.balance{
+ font-size:clamp(28px,8vw,38px);
+ font-weight:800;
+ margin:14px 0 20px;
+ overflow-wrap:anywhere;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.grid>*{
+ min-width:0;
+}
+
+.value{
+ font-size:20px;
+ font-weight:750;
+ margin-top:8px;
+ overflow-wrap:anywhere;
+}
+
+.green{color:var(--green)}
+.red{color:var(--red)}
+
+button{
+ font:inherit;
+ font-weight:600;
+ border:0;
+ cursor:pointer;
+ padding:13px;
+ border-radius:14px;
+ min-height:44px;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:default;
+}
+
+.primary{
+ background:var(--purple);
+ color:white;
+}
+
+.secondary{
+ background:var(--soft);
+ color:var(--text);
+}
+
+.full{width:100%}
+
+.quick{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+ margin-bottom:22px;
+}
+
+.quick button{
+ background:var(--card);
+ color:var(--text);
+ font-size:12px;
+ padding:12px 4px;
+}
+
+.quick span{
+ display:block;
+ font-size:24px;
+ margin-bottom:7px;
+ color:var(--purple);
+}
+
+input,select{
+ width:100%;
+ min-width:0;
+ padding:13px;
+ font-size:16px;
+ background:var(--bg);
+ color:var(--text);
+ border:1px solid var(--line);
+ border-radius:13px;
+ margin:7px 0 15px;
+}
+
+label{
+ font-size:13px;
+ font-weight:600;
+}
+
+.nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:center;
+ background:var(--card);
+ padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+ box-shadow:0 -4px 25px #7040A015;
+ z-index:20;
+}
+
+.nav button{
+ width:20%;
+ max-width:120px;
+ background:transparent;
+ color:var(--muted);
+ font-size:11px;
+ padding:8px 2px;
+}
+
+.nav span{
+ display:block;
+ font-size:24px;
+ margin-bottom:4px;
+}
+
+.nav button.active{
+ color:var(--purple);
+}
+
+.nav .add{
+ color:var(--purple);
+}
+
+[hidden]{display:none!important}
+.page{display:none}
+
+.page.active{
+ display:block;
+ animation:appear .2s ease;
+}
+
+@keyframes appear{
+ from{
+  opacity:.4;
+  transform:translateY(5px);
+ }
+ to{
+  opacity:1;
+  transform:translateY(0);
+ }
+}
+
+.tx{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:13px 0;
+ border-bottom:1px solid var(--line);
+}
+
+.tx:last-child{
+ border-bottom:0;
+}
+
+.tx-icon{
+ background:var(--soft);
+ color:var(--purple);
+ border-radius:13px;
+ padding:11px;
+ flex-shrink:0;
+}
+
+.tx-info{
+ flex:1;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+
+.tx-info strong{
+ font-size:14px;
+}
+
+.tx-info small{
+ display:block;
+ margin-top:5px;
+ font-size:11px;
+}
+
+.tx-amount{
+ font-size:13px;
+ font-weight:bold;
+ white-space:nowrap;
+}
+
+.more{
+ background:transparent;
+ color:var(--muted);
+ padding:5px;
+ min-width:30px;
+ font-size:22px;
+}
+
+.bar{
+ height:9px;
+ background:var(--soft);
+ border-radius:20px;
+ overflow:hidden;
+ margin:8px 0 14px;
+}
+
+.fill{
+ height:100%;
+ background:var(--purple);
+ border-radius:20px;
+ transition:width .3s;
+}
+
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+
+.status{
+ font-size:12px;
+ color:var(--muted);
+ margin-bottom:14px;
+ overflow-wrap:anywhere;
+}
+
+.overlay{
+ position:fixed;
+ inset:0;
+ background:#0007;
+ z-index:40;
+ display:none;
+ align-items:flex-end;
+ justify-content:center;
+}
+
+.overlay.open{
+ display:flex;
+}
+
+.sheet{
+ width:100%;
+ max-width:620px;
+ background:var(--card);
+ border-radius:25px 25px 0 0;
+ padding:22px;
+ padding-bottom:calc(22px + env(safe-area-inset-bottom));
+}
+
+.sheet button{
+ margin-top:9px;
+}
+
+.couple{
+ text-align:center;
+ padding:18px 0;
+}
+
+.couple .emoji{
+ font-size:42px;
+ margin-bottom:12px;
+}
+
+.footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+ padding:10px;
+}
+
+@media(max-width:360px){
+ .container{padding-left:12px;padding-right:12px}
+ .card{padding:14px}
+ .tx{gap:6px}
+ .tx-icon{padding:7px}
+ .tx-amount{font-size:11px}
+ .brand{font-size:14px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *{
+  animation:none!important;
+  transition:none!important;
+ }
 }
 </style>
 </head>
 
 <body>
 
-<div class="card">
+<div id="loginGate" style="max-width:420px;margin:12vh auto;padding:24px;text-align:center">
+<div class="card"><img src="./apple-touch-icon.png" alt="Wallet" width="100" style="border-radius:24px"><h1>Amilah 💜 Syahmi Wallet</h1><p>Together, we grow.</p><button id="loginButton" class="primary full" onclick="loginWallet()" disabled>Continue with Google</button><p id="loginStatus" role="status">Loading Google Login...</p></div></div>
+<div class="container" hidden>
 
- <img src="./apple-touch-icon.png" alt="Wallet">
+<header>
+ <div>
+  <div class="brand">
+   Amilah 💜 Syahmi Wallet
+  </div>
+  <h1>Hello, Love 💜</h1>
+  <small>Together, we grow.</small>
+ </div>
 
- <h2>Amilah 💜 Syahmi Wallet</h2>
+ <button class="secondary"
+  aria-label="Toggle dark mode"
+  onclick="toggleTheme()">☾</button>
+</header>
 
- <p>Together, we grow.</p>
+<div id="status" class="status" role="status">
+ Connecting...
+</div>
 
- <button id="login" onclick="login()" disabled>
-  Continue with Google
- </button>
+<!-- HOME PAGE -->
 
- <p id="status">Loading Google Login...</p>
+<section id="home" class="page active">
 
- <div id="dashboard" hidden>
+ <div class="hero">
 
   <small>Recorded Family Balance</small>
 
-  <div class="balance" id="balance">
+  <div id="balance" class="balance">
    RM 0.00
   </div>
 
-  <p id="total"></p>
+  <div class="grid">
 
-  <button onclick="loadData()">
-   Refresh Database
+   <div>
+    <small>Monthly Income ↙</small>
+    <div id="income" class="value">RM 0</div>
+   </div>
+
+   <div>
+    <small>Monthly Expenses ↗</small>
+    <div id="expense" class="value">RM 0</div>
+   </div>
+
+  </div>
+
+ </div>
+
+ <div class="quick">
+
+  <button onclick="openForm('Income')">
+   <span>↙</span>Income
   </button>
 
-  <button onclick="logout()">
-   Logout
+  <button onclick="openForm('Expense')">
+   <span>↗</span>Expense
+  </button>
+
+  <button onclick="showPage('budget')">
+   <span>◉</span>Budget
+  </button>
+
+  <button onclick="loadData()">
+   <span>↻</span>Refresh
   </button>
 
  </div>
 
- <small>V3.0 — Database Connection Test</small>
+ <h2>Monthly Spending</h2>
+
+ <div class="grid">
+
+  <div class="card">
+   <div>👨🏻 Syahmi</div>
+   <div id="husband" class="value">RM 0</div>
+   <small>Husband</small>
+  </div>
+
+  <div class="card">
+   <div>👩🏻 Amilah</div>
+   <div id="wife" class="value">RM 0</div>
+   <small>Wife</small>
+  </div>
+
+ </div>
+
+ <div class="card">
+  <h2>Spending Breakdown</h2>
+  <div id="breakdown"></div>
+ </div>
+
+ <div class="card">
+
+  <div class="row">
+   <h2>Recent Transactions</h2>
+
+   <button class="secondary"
+    onclick="showPage('history')">
+    View all
+   </button>
+  </div>
+
+  <div id="recent"></div>
+
+ </div>
+
+ <div class="footer">
+  Made for Amilah &amp; Syahmi 💜
+ </div>
+
+</section>
+
+<!-- HISTORY PAGE -->
+
+<section id="history" class="page">
+
+ <h2>Transaction History</h2>
+
+ <input id="search"
+  placeholder="Search transactions..."
+  oninput="renderHistory()">
+
+ <div class="grid">
+
+  <select id="filterMember"
+   onchange="renderHistory()">
+
+   <option value="">All Members</option>
+   <option value="Husband">Syahmi</option>
+   <option value="Wife">Amilah</option>
+
+  </select>
+
+  <select id="filterType"
+   onchange="renderHistory()">
+
+   <option value="">All Types</option>
+   <option>Income</option>
+   <option>Expense</option>
+
+  </select>
+
+ </div>
+
+ <label>Filter by Month</label>
+
+ <input type="month" id="filterMonth"
+  onchange="renderHistory()">
+
+ <button class="secondary full"
+  onclick="clearFilters()"
+  style="margin-bottom:15px">
+  Clear Filters
+ </button>
+
+ <div class="card" id="historyList"></div>
+
+</section>
+
+<!-- ADD AND EDIT PAGE -->
+
+<section id="entry" class="page">
+
+ <div class="card">
+
+  <h2 id="formTitle">Add Transaction</h2>
+
+  <form onsubmit="submitTransaction(event)">
+
+   <input type="hidden" id="editId">
+
+   <label>Date</label>
+   <input type="date" id="date" required>
+
+   <label>Family Member</label>
+
+   <select id="member">
+    <option value="Husband">Syahmi (Husband)</option>
+    <option value="Wife">Amilah (Wife)</option>
+   </select>
+
+   <label>Transaction Type</label>
+
+   <select id="type" onchange="updateCategories()">
+    <option>Income</option>
+    <option>Expense</option>
+   </select>
+
+   <label>Category</label>
+   <select id="category" required></select>
+
+   <label>Description</label>
+
+   <input id="description" maxlength="250"
+    placeholder="What is this transaction for?">
+
+   <label>Amount (RM)</label>
+
+   <input type="number" id="amount"
+    min="0.01" step="0.01"
+    inputmode="decimal" required>
+
+   <label>Payment Method</label>
+
+   <select id="account">
+    <option>Cash</option>
+    <option>Bank Transfer</option>
+    <option>Debit Card</option>
+    <option>Credit Card</option>
+    <option>Touch n Go</option>
+    <option>Other</option>
+   </select>
+
+   <button id="saveButton"
+    class="primary full" type="submit">
+    Save Transaction
+   </button>
+
+   <button type="button"
+    class="secondary full"
+    style="margin-top:10px"
+    onclick="showPage('home')">
+    Cancel
+   </button>
+
+  </form>
+
+ </div>
+
+</section>
+
+<!-- BUDGET PAGE -->
+
+<section id="budget" class="page">
+
+ <div class="card">
+
+  <h2>Monthly Budget</h2>
+
+  <label>Select Month</label>
+
+  <input type="month" id="budgetMonth"
+   onchange="loadBudget()">
+
+  <label>Spending Limit (RM)</label>
+
+  <input type="number" id="budgetAmount"
+   min="0" step="0.01" inputmode="decimal">
+
+  <button class="primary full"
+   id="budgetButton" onclick="saveBudget()">
+   Save Budget
+  </button>
+
+ </div>
+
+ <div class="card">
+
+  <h2>Budget Progress</h2>
+
+  <div id="budgetSummary"></div>
+
+  <div class="bar">
+   <div class="fill" id="budgetFill"
+    style="width:0"></div>
+  </div>
+
+  <div id="budgetRemaining"></div>
+
+ </div>
+
+</section>
+
+<!-- PROFILE PAGE -->
+
+<section id="profile" class="page">
+
+ <div class="card couple">
+
+  <div class="emoji">👩🏻 💜 👨🏻</div>
+
+  <h2>Amilah &amp; Syahmi</h2>
+
+  <p>One family, one dream.</p>
+
+  <small>Shared family wallet</small>
+
+ </div>
+
+ <div class="card">
+
+  <h2>Family Members</h2>
+
+  <p>👨🏻 Syahmi — Husband</p>
+  <p>👩🏻 Amilah — Wife</p>
+
+ </div>
+
+ <div class="card">
+
+  <h2>Appearance</h2>
+
+  <button class="secondary full"
+   onclick="toggleTheme()">
+   ☾ Toggle Light / Dark Mode
+  </button>
+
+ </div>
+
+ <div class="card">
+
+  <button class="secondary full" onclick="logoutWallet()">Logout</button>
+  <h2>About</h2>
+
+  <p>Amilah 💜 Syahmi Wallet</p>
+
+  <small>
+   Version 3.0 — Premium Mobile Edition
+  </small>
+
+  <p><small>Currency: MYR</small></p>
+
+  <small>Timezone: Asia/Kuala_Lumpur</small>
+
+ </div>
+
+</section>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="nav" hidden>
+
+ <button id="nav-home" class="active"
+  onclick="showPage('home')">
+  <span>⌂</span>Home
+ </button>
+
+ <button id="nav-history"
+  onclick="showPage('history')">
+  <span>▤</span>History
+ </button>
+
+ <button id="nav-entry" class="add"
+  onclick="openForm('Expense')">
+  <span>⊕</span>Add
+ </button>
+
+ <button id="nav-budget"
+  onclick="showPage('budget')">
+  <span>◉</span>Budget
+ </button>
+
+ <button id="nav-profile"
+  onclick="showPage('profile')">
+  <span>♡</span>Profile
+ </button>
+
+</nav>
+
+<!-- TRANSACTION ACTION MENU -->
+
+<div id="overlay" class="overlay"
+ onclick="if(event.target===this)closeMenu()">
+
+ <div class="sheet">
+
+  <h2>Manage Transaction</h2>
+
+  <p id="selectedLabel"></p>
+
+  <button class="secondary full"
+   onclick="editSelected()">
+   ✎ Edit Transaction
+  </button>
+
+  <button class="secondary full"
+   onclick="duplicateSelected()">
+   ▣ Duplicate Transaction
+  </button>
+
+  <button class="full"
+   style="background:#D04F7A;color:white"
+   onclick="deleteSelected()">
+   Delete Transaction
+  </button>
+
+  <button class="secondary full"
+   onclick="closeMenu()">
+   Cancel
+  </button>
+
+ </div>
 
 </div>
 
 <script>
 
-const CLIENT_ID =
- "341099016671-lbd77j9t276tg83860d71aghh8m0asti.apps.googleusercontent.com";
-
-const SPREADSHEET_ID =
- "1CoKpMXOflm4XbRIAD0izfMKNVl3523CD1B1EYM9j35A";
-
-let tokenClient;
-let accessToken = "";
-
 const el = id => document.getElementById(id);
 
-function status(message) {
- el("status").textContent = message;
+let transactions = [];
+let selected = null;
+let budgetLimit = 0;
+let budgetRequest = 0;
+let dataRequest = 0;
+let saving = false;
+let deleting = false;
+
+const names = {
+ Husband:"Syahmi",
+ Wife:"Amilah"
+};
+
+const money = n => Number(n || 0).toLocaleString(
+ "en-MY",{
+  style:"currency",
+  currency:"MYR"
+ }
+);
+
+function today(){
+
+ const parts = new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Asia/Kuala_Lumpur",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }).formatToParts(new Date());
+
+ const get = k => parts.find(x=>x.type===k).value;
+
+ return get("year")+"-"+get("month")+"-"+get("day");
 }
 
-window.addEventListener("load", () => {
+const categories = {
 
- if (!window.google?.accounts?.oauth2) {
-  status("Google Login unavailable. Please refresh.");
+ Income:[
+  "Salary",
+  "Others"
+ ],
+
+ Expense:[
+  "Food & Drinks",
+  "Groceries",
+  "Petrol",
+  "Toll & Parking",
+  "House Loan",
+  "Car Loan",
+  "Personal Loan",
+  "Utilities",
+  "Internet",
+  "Shopping",
+  "Health",
+  "Entertainment",
+  "Family",
+  "Travel",
+  "Education",
+  "Insurance",
+  "Credit Card",
+  "Others"
+ ]
+
+};
+
+function status(text){
+ el("status").textContent = text;
+}
+
+function showPage(name){
+
+ document.querySelectorAll(".page").forEach(p=>
+  p.classList.toggle("active",p.id===name)
+ );
+
+ document.querySelectorAll(".nav button").forEach(b=>
+  b.classList.toggle("active",b.id==="nav-"+name)
+ );
+
+ if(name==="history") renderHistory();
+
+ if(name==="budget") loadBudget();
+
+ window.scrollTo(0,0);
+}
+
+function toggleTheme(){
+
+ document.body.classList.toggle("dark");
+
+ try{
+  localStorage.setItem(
+   "walletTheme",
+   document.body.classList.contains("dark")
+    ?"dark":"light"
+  );
+ }catch(e){}
+}
+
+try{
+ if(localStorage.getItem("walletTheme")==="dark"){
+  document.body.classList.add("dark");
+ }
+}catch(e){}
+
+function updateCategories(previous){
+
+ const select = el("category");
+ select.replaceChildren();
+
+ const list = [...categories[el("type").value]];
+
+ if(previous && !list.includes(previous)){
+  list.push(previous);
+ }
+
+ list.forEach(name=>{
+
+  const option = document.createElement("option");
+
+  option.value = name;
+  option.textContent = name;
+
+  select.appendChild(option);
+
+ });
+
+ if(previous) select.value = previous;
+}
+
+function openForm(type){
+
+ if(saving) return;
+
+ el("editId").value = "";
+ el("formTitle").textContent = "Add Transaction";
+ el("date").value = today();
+ el("type").value = type;
+ el("description").value = "";
+ el("amount").value = "";
+
+ updateCategories();
+ showPage("entry");
+}
+
+function submitTransaction(event){
+
+ event.preventDefault();
+
+ if(saving) return;
+
+ saving = true;
+
+ const button = el("saveButton");
+
+ button.disabled = true;
+ button.textContent = "Saving...";
+
+ const data = {
+  id:el("editId").value,
+  date:el("date").value,
+  member:el("member").value,
+  type:el("type").value,
+  category:el("category").value,
+  description:el("description").value,
+  amount:el("amount").value,
+  account:el("account").value
+ };
+
+ const runner = walletRunner()
+
+ .withSuccessHandler(()=>{
+
+  saving = false;
+  button.disabled = false;
+  button.textContent = "Save Transaction";
+
+  showPage("home");
+  loadData();
+
+ })
+
+ .withFailureHandler(error=>{
+
+  saving = false;
+  button.disabled = false;
+  button.textContent = "Save Transaction";
+
+  status("Error: "+error.message);
+  alert(error.message);
+
+ });
+
+ if(data.id){
+  runner.updateTransaction(data);
+ }else{
+  runner.saveTransaction(data);
+ }
+}
+
+function loadData(){
+
+ const request = ++dataRequest;
+
+ status("Updating...");
+
+ walletRunner()
+
+ .withSuccessHandler(data=>{
+
+  if(request!==dataRequest) return;
+
+  transactions = data.sort((a,b)=>
+   b.date.localeCompare(a.date)
+  );
+
+  renderDashboard();
+  renderHistory();
+  renderBudget();
+
+  status("✓ Database connected");
+
+ })
+
+ .withFailureHandler(e=>{
+
+  if(request!==dataRequest) return;
+
+  status("Error: "+e.message);
+
+ })
+
+ .getTransactionsV2();
+}
+
+function renderDashboard(){
+
+ const month = today().slice(0,7);
+
+ const current = transactions.filter(t=>
+  t.date.startsWith(month)
+ );
+
+ const sum = list => list.reduce(
+  (s,t)=>s+t.amount,0
+ );
+
+ const income = sum(current.filter(
+  t=>t.type==="Income"
+ ));
+
+ const expenses = current.filter(
+  t=>t.type==="Expense"
+ );
+
+ const expense = sum(expenses);
+
+ const balance = transactions.reduce((s,t)=>
+  s+(t.type==="Income"?t.amount:
+     t.type==="Expense"?-t.amount:0),0
+ );
+
+ el("balance").textContent = money(balance);
+ el("income").textContent = money(income);
+ el("expense").textContent = money(expense);
+
+ ["Husband","Wife"].forEach(member=>{
+
+  el(member.toLowerCase()).textContent = money(
+   sum(expenses.filter(t=>t.member===member))
+  );
+
+ });
+
+ const groups = Object.create(null);
+
+ expenses.forEach(t=>{
+
+  groups[t.category] =
+   (groups[t.category]||0)+t.amount;
+
+ });
+
+ const breakdown = el("breakdown");
+
+ breakdown.replaceChildren();
+
+ Object.entries(groups)
+
+ .sort((a,b)=>b[1]-a[1])
+
+ .forEach(([name,value])=>{
+
+  const row = document.createElement("div");
+  row.className = "row";
+
+  const label = document.createElement("small");
+  label.textContent = name;
+
+  const amount = document.createElement("strong");
+  amount.textContent = money(value);
+
+  row.append(label,amount);
+
+  const bar = document.createElement("div");
+  bar.className = "bar";
+
+  const fill = document.createElement("div");
+  fill.className = "fill";
+
+  fill.style.width =
+   (expense?value/expense*100:0)+"%";
+
+  bar.appendChild(fill);
+
+  breakdown.append(row,bar);
+
+ });
+
+ if(!expense){
+  breakdown.textContent = "No expenses this month.";
+ }
+
+ renderList("recent",transactions.slice(0,5));
+}
+
+function renderList(id,list){
+
+ const container = el(id);
+
+ container.replaceChildren();
+
+ if(!list.length){
+
+  container.textContent = "No transactions yet.";
+  return;
+
+ }
+
+ list.forEach(t=>{
+
+  const row = document.createElement("div");
+  row.className = "tx";
+
+  const icon = document.createElement("div");
+  icon.className = "tx-icon";
+
+  icon.textContent =
+   t.type==="Income"?"↙":"↗";
+
+  const info = document.createElement("div");
+  info.className = "tx-info";
+
+  const title = document.createElement("strong");
+  title.textContent = t.description||t.category;
+
+  const detail = document.createElement("small");
+
+  detail.textContent =
+   (names[t.member]||t.member)+" · "+t.date;
+
+  info.append(title,detail);
+
+  const amount = document.createElement("div");
+
+  amount.className = "tx-amount "+
+   (t.type==="Income"?"green":"red");
+
+  amount.textContent =
+   (t.type==="Income"?"+ ":"− ")+money(t.amount);
+
+  const button = document.createElement("button");
+
+  button.className = "more";
+  button.textContent = "⋮";
+  button.setAttribute("aria-label","Manage transaction");
+  button.onclick = ()=>openMenu(t);
+
+  row.append(icon,info,amount,button);
+
+  container.appendChild(row);
+
+ });
+}
+
+function renderHistory(){
+
+ const search = el("search").value.toLowerCase();
+ const member = el("filterMember").value;
+ const type = el("filterType").value;
+ const month = el("filterMonth").value;
+
+ renderList("historyList",transactions.filter(t=>
+
+  (!member||t.member===member)&&
+  (!type||t.type===type)&&
+  (!month||t.date.startsWith(month))&&
+
+  (t.description+" "+t.category+" "+t.date)
+   .toLowerCase().includes(search)
+
+ ));
+}
+
+function clearFilters(){
+
+ el("search").value = "";
+ el("filterMember").value = "";
+ el("filterType").value = "";
+ el("filterMonth").value = "";
+
+ renderHistory();
+}
+
+function openMenu(t){
+
+ if(deleting||saving) return;
+
+ selected = t;
+
+ el("selectedLabel").textContent =
+  (t.description||t.category)+" · "+money(t.amount);
+
+ el("overlay").classList.add("open");
+}
+
+function closeMenu(){
+
+ el("overlay").classList.remove("open");
+}
+
+function fillForm(t,duplicate){
+
+ if(saving) return;
+
+ closeMenu();
+
+ el("editId").value = duplicate?"":t.id;
+
+ el("formTitle").textContent =
+  duplicate?"Duplicate Transaction":"Edit Transaction";
+
+ el("date").value = duplicate?today():t.date;
+ el("member").value = t.member;
+ el("type").value = t.type;
+
+ updateCategories(
+  duplicate &&
+  t.type==="Income" &&
+  !categories.Income.includes(t.category)
+   ?"Others":t.category
+ );
+
+ el("description").value = t.description;
+ el("amount").value = t.amount;
+
+ const account = el("account");
+
+ if(t.account &&
+    !Array.from(account.options)
+     .some(o=>o.value===t.account)){
+
+  const option = document.createElement("option");
+
+  option.value = t.account;
+  option.textContent = t.account;
+
+  account.appendChild(option);
+ }
+
+ account.value = t.account||"Other";
+
+ showPage("entry");
+}
+
+function editSelected(){
+
+ if(selected) fillForm(selected,false);
+}
+
+function duplicateSelected(){
+
+ if(selected) fillForm(selected,true);
+}
+
+function deleteSelected(){
+
+ if(!selected||deleting) return;
+
+ const id = selected.id;
+
+ if(!confirm("Delete this transaction permanently?")){
   return;
  }
 
- tokenClient = google.accounts.oauth2.initTokenClient({
+ deleting = true;
 
-  client_id: CLIENT_ID,
+ closeMenu();
 
-  scope:
-   "https://www.googleapis.com/auth/spreadsheets.readonly",
+ status("Deleting...");
 
-  callback: async response => {
+ walletRunner()
 
-   if (response.error || !response.access_token) {
-    status("Google Login failed.");
-    return;
-   }
+ .withSuccessHandler(()=>{
 
-   accessToken = response.access_token;
+  deleting = false;
+  selected = null;
 
-   el("login").hidden = true;
+  loadData();
 
-   await loadData();
-  },
+ })
 
-  error_callback: error => {
-   status("Login error: " + error.type);
-  }
+ .withFailureHandler(e=>{
 
- });
+  deleting = false;
+  status("Error: "+e.message);
+  alert(e.message);
 
- el("login").disabled = false;
+ })
 
- status("Please sign in to your family wallet.");
-
-});
-
-function login() {
-
- tokenClient.requestAccessToken({
-  prompt: "select_account"
- });
-
+ .deleteTransaction(id);
 }
 
-async function loadData() {
+function loadBudget(){
 
- if (!accessToken) return;
+ const month = el("budgetMonth").value;
 
- status("Connecting to Google Sheets...");
+ if(!month) return;
 
- try {
+ const request = ++budgetRequest;
 
-  const range = encodeURIComponent("Transactions!A2:I");
+ el("budgetButton").disabled = true;
+ el("budgetSummary").textContent = "Loading budget...";
+ el("budgetRemaining").textContent = "";
+ el("budgetFill").style.width = "0%";
 
-  const url =
-   "https://sheets.googleapis.com/v4/spreadsheets/" +
-   SPREADSHEET_ID + "/values/" + range;
+ walletRunner()
 
-  const response = await fetch(url, {
+ .withSuccessHandler(value=>{
 
-   headers: {
-    Authorization: "Bearer " + accessToken
-   },
+  if(request!==budgetRequest) return;
 
-   cache: "no-store"
+  budgetLimit = Number(value)||0;
 
-  });
+  el("budgetAmount").value = budgetLimit;
+  el("budgetButton").disabled = false;
 
-  if (!response.ok) {
+  renderBudget();
 
-   if (response.status === 401) {
-    accessToken = "";
-    el("login").hidden = false;
-    el("dashboard").hidden = true;
-    throw new Error("Session expired. Please sign in again.");
-   }
+ })
 
-   if (response.status === 403) {
-    throw new Error("Access denied. Check Google Sheets permission.");
-   }
+ .withFailureHandler(e=>{
 
-   throw new Error("Database error: " + response.status);
+  if(request!==budgetRequest) return;
 
-  }
+  el("budgetButton").disabled = true;
+  el("budgetSummary").textContent = "Unable to load budget.";
 
-  const data = await response.json();
+  status("Error: "+e.message);
 
-  const rows = (data.values || [])
-   .filter(row => row[0]);
+ })
 
-  let balance = 0;
+ .getBudgetV2(month);
+}
 
-  rows.forEach(row => {
+function saveBudget(){
 
-   const amount = Number(
-    String(row[6] || 0).replace(/,/g,"")
-   ) || 0;
+ const month = el("budgetMonth").value;
+ const raw = el("budgetAmount").value;
+ const amount = Number(raw);
 
-   if (row[3] === "Income") balance += amount;
-   if (row[3] === "Expense") balance -= amount;
+ if(!month||raw===""||
+    !Number.isFinite(amount)||amount<0){
 
-  });
-
-  el("balance").textContent =
-   balance.toLocaleString("en-MY", {
-    style: "currency",
-    currency: "MYR"
-   });
-
-  el("total").textContent =
-   rows.length + " transactions found";
-
-  el("dashboard").hidden = false;
-
-  status("✓ Database connected successfully");
-
- } catch (error) {
-
-  el("dashboard").hidden = true;
-  el("balance").textContent = "RM 0.00";
-  el("total").textContent = "";
-  el("login").hidden = false;
-  status(error.message);
+  alert("Please enter a valid budget.");
+  return;
 
  }
 
+ el("budgetButton").disabled = true;
+ el("budgetMonth").disabled = true;
+
+ walletRunner()
+
+ .withSuccessHandler(()=>{
+
+  el("budgetMonth").disabled = false;
+
+  status("✓ Budget saved");
+
+  loadBudget();
+
+ })
+
+ .withFailureHandler(e=>{
+
+  el("budgetButton").disabled = false;
+  el("budgetMonth").disabled = false;
+
+  status("Error: "+e.message);
+  alert(e.message);
+
+ })
+
+ .saveBudgetV2(month,amount);
 }
 
-function logout() {
+function renderBudget(){
 
- const oldToken = accessToken;
+ if(el("budgetButton").disabled) return;
 
- accessToken = "";
+ const month = el("budgetMonth").value;
 
- el("dashboard").hidden = true;
- el("login").hidden = false;
- el("balance").textContent = "RM 0.00";
- el("total").textContent = "";
+ const spent = transactions.filter(t=>
+  t.type==="Expense"&&t.date.startsWith(month)
+ ).reduce((s,t)=>s+t.amount,0);
 
- if (oldToken) {
-  google.accounts.oauth2.revoke(oldToken, () => {});
- }
+ el("budgetSummary").textContent =
+  money(spent)+" / "+money(budgetLimit);
 
- status("You have been logged out.");
+ const percent = budgetLimit>0
+  ?spent/budgetLimit*100:0;
 
+ el("budgetFill").style.width =
+  Math.min(100,percent)+"%";
+
+ el("budgetFill").style.background =
+  percent>100?"var(--red)":"var(--purple)";
+
+ el("budgetRemaining").textContent =
+  budgetLimit>0
+   ?"Remaining: "+money(budgetLimit-spent)
+   :"Set your monthly spending limit.";
 }
+
+
+const CLIENT_ID = "341099016671-lbd77j9t276tg83860d71aghh8m0asti.apps.googleusercontent.com";
+const SHEET_ID = "1CoKpMXOflm4XbRIAD0izfMKNVl3523CD1B1EYM9j35A";
+const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+let tokenClient, accessToken = "", expiresAt = 0, expiryTimer, generation = 0;
+function gate(message){
+ generation++; accessToken=""; clearTimeout(expiryTimer); transactions=[]; selected=null; budgetLimit=0; dataRequest++; budgetRequest++; saving=false; deleting=false;
+ document.querySelector('.container').hidden=true; document.querySelector('.nav').hidden=true; el('loginGate').hidden=false; el('loginStatus').textContent=message; el('loginButton').disabled=!tokenClient; closeMenu();
+ el('saveButton').disabled=false; el('saveButton').textContent='Save Transaction'; el('budgetMonth').disabled=false; el('budgetAmount').value=''; el('description').value=''; el('amount').value=''; el('editId').value=''; clearFilters(); renderDashboard();
+}
+function initWallet(){window.addEventListener('load',()=>{
+ if(!window.google?.accounts?.oauth2){el('loginStatus').textContent='Google Login unavailable. Reload the app.';return;}
+ tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:async r=>{
+ if(r.error||!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){gate('Write permission is required. Please sign in again.');return;}
+ accessToken=r.access_token; expiresAt=Date.now()+Number(r.expires_in||3600)*1000; const g=++generation;
+ try{await readRows('Transactions!A1:I1'); if(g!==generation)return; el('loginGate').hidden=true; document.querySelector('.container').hidden=false; document.querySelector('.nav').hidden=false; showPage('home'); loadData(); expiryTimer=setTimeout(()=>gate('Session expired. Please sign in again.'),Math.max(0,expiresAt-Date.now()));}catch(e){gate(e.message);}
+ },error_callback:e=>gate('Login error: '+e.type)}); el('loginButton').disabled=false; el('loginStatus').textContent='Please sign in to your family wallet.';
+ });}
+function loginWallet(){if(tokenClient)tokenClient.requestAccessToken({prompt:'select_account'});}
+function logoutWallet(){const t=accessToken;gate('You have been logged out.');if(t)google.accounts.oauth2.revoke(t,()=>{});}
+async function api(path,method='GET',body){
+ if(!accessToken||Date.now()>=expiresAt){gate('Session expired. Please sign in again.');throw Error('Session expired.');}
+ const g=generation; const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+path,{method,headers:{Authorization:'Bearer '+accessToken,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});
+ if(g!==generation)throw Error('Session changed.'); if(r.status===401){gate('Session expired. Please sign in again.');throw Error('Session expired.');} if(!r.ok)throw Error('Google Sheets error '+r.status+'. Check permissions or retry.'); return r.json();
+}
+const rangePath=r=>'/values/'+encodeURIComponent(r);
+async function readRows(r){return (await api(rangePath(r)+'?valueRenderOption=UNFORMATTED_VALUE')).values||[];}
+async function put(r,values){return api(rangePath(r)+'?valueInputOption=RAW','PUT',{values});}
+async function append(r,values){return api(rangePath(r)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS','POST',{values});}
+function dateString(v){if(typeof v==='number')return new Date(Date.UTC(1899,11,30)+Math.floor(v)*86400000).toISOString().slice(0,10);return String(v||'');}
+function monthString(v){return dateString(v).slice(0,7);}
+function valid(d){const a=Number(d.amount);if(!Number.isFinite(a)||a<.01||!['Husband','Wife'].includes(d.member)||!['Income','Expense'].includes(d.type)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!String(d.category||'').trim())throw Error('Invalid transaction.');const dt=new Date(d.date+'T00:00:00Z');if(!Number.isFinite(dt.getTime())||dt.toISOString().slice(0,10)!==d.date)throw Error('Invalid date.');return [d.date,d.member,d.type,String(d.category).slice(0,250),String(d.description||'').slice(0,250),Math.round(a*100)/100,String(d.account||'').slice(0,250)];}
+async function locate(id){const rows=await readRows('Transactions!A2:A');const i=rows.findIndex(r=>String(r[0])===String(id));if(i<0)throw Error('Transaction not found. Refresh and retry.');return i+2;}
+const operations={
+ async getTransactionsV2(){return (await readRows('Transactions!A2:I')).filter(r=>r[0]).map(r=>({id:String(r[0]),date:dateString(r[1]),member:String(r[2]||''),type:String(r[3]||''),category:String(r[4]||''),description:String(r[5]||''),amount:Number(r[6])||0,account:String(r[7]||'')})).reverse();},
+ async saveTransaction(d){await append('Transactions!A:I',[[crypto.randomUUID(),...valid(d),new Date().toISOString()]]);return true;},
+ async updateTransaction(d){const values=valid(d),row=await locate(d.id);const check=await readRows('Transactions!A'+row);if(String(check[0]?.[0])!==String(d.id))throw Error('Transaction moved. Refresh and retry.');await put('Transactions!B'+row+':H'+row,[values]);return true;},
+ async deleteTransaction(id){const row=await locate(id);const check=await readRows('Transactions!A'+row);if(String(check[0]?.[0])!==String(id))throw Error('Transaction moved. Refresh and retry.');await api(rangePath('Transactions!A'+row+':I'+row)+':clear','POST',{});return true;},
+ async getBudgetV2(month){const rows=await readRows('Budget!A2:C');return Number(rows.find(r=>monthString(r[0])===month&&r[1]==='Total')?.[2])||0;},
+ async saveBudgetV2(month,amount){amount=Number(amount);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Number.isFinite(amount)||amount<0)throw Error('Invalid budget.');const rows=await readRows('Budget!A2:C');const i=rows.findIndex(r=>monthString(r[0])===month&&r[1]==='Total');if(i>=0)await put('Budget!C'+(i+2),[[Math.round(amount*100)/100]]);else await append('Budget!A:C',[[month,'Total',Math.round(amount*100)/100]]);return true;}
+};
+function walletRunner(){let ok=()=>{},fail=()=>{};const runner={withSuccessHandler(fn){ok=fn;return runner;},withFailureHandler(fn){fail=fn;return runner;}};for(const name of Object.keys(operations))runner[name]=(...args)=>{const g=generation;Promise.resolve().then(()=>operations[name](...args)).then(v=>{if(g===generation)ok(v);}).catch(e=>{if(g===generation)fail(e);});};return runner;}
+
+el("budgetMonth").value = today().slice(0,7);
+
+updateCategories();
+
+initWallet();
 
 </script>
 
