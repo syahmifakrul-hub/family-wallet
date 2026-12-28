@@ -403,6 +403,25 @@ label{
   transition:none!important;
  }
 }
+
+.debt-metrics{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}
+.debt-metrics .value{font-size:17px;margin-top:4px}
+.debt-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+.debt-actions button{font-size:13px;padding:10px 6px}
+.debt-progress-label{font-size:13px;font-weight:700}
+.link-list{max-height:380px;overflow:auto;margin-bottom:10px}
+.link-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.link-row input,#showArchived{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:var(--purple)}
+.link-row small{display:block;margin-top:4px}
+.nav button{width:16.66%;font-size:10px}
+.nav span{font-size:23px}
+.section-head{margin-bottom:15px}
+.section-head h2{margin:0}
+.sheet{max-height:90vh;overflow:auto}
+#debtForm,#debtPanel{scroll-margin:20px}
+#reportBreakdown .row{font-size:13px}
+#reportDates{font-variant-numeric:tabular-nums}
+@media(max-width:360px){.nav button{font-size:9px}}
 </style>
 </head>
 
@@ -421,9 +440,9 @@ label{
   <small>Together, we grow.</small>
  </div>
 
- <button class="secondary"
+ <div class="row"><button class="secondary" aria-label="Profile" onclick="showPage('profile')">♡</button><button class="secondary"
   aria-label="Toggle dark mode"
-  onclick="toggleTheme()">☾</button>
+  onclick="toggleTheme()">☾</button></div>
 </header>
 
 <div id="status" class="status" role="status">
@@ -478,6 +497,10 @@ label{
 
  </div>
 
+ <div class="card row">
+ <div><small>Total debt remaining</small><div class="value" id="homeDebt">RM 0</div><small id="homeDebtPct"></small></div>
+ <button class="secondary" onclick="showPage('debts')">View debts</button>
+ </div>
  <h2>Monthly Spending</h2>
 
  <div class="grid">
@@ -601,7 +624,12 @@ label{
    <label>Category</label>
    <select id="category" required></select>
 
-   <label>Description</label>
+   <div id="debtLinkField" hidden>
+    <label for="transactionDebt">Link to debt (optional)</label>
+    <select id="transactionDebt"></select>
+    <small>Linked expenses update the debt progress automatically.</small>
+   </div>
+   <label style="display:block;margin-top:8px">Description</label>
 
    <input id="description" maxlength="250"
     placeholder="What is this transaction for?">
@@ -683,6 +711,50 @@ label{
 
 </section>
 
+
+<section id="debts" class="page">
+ <div class="row section-head"><h2>Debt Tracker</h2><button class="primary" onclick="openDebtForm()">＋ Add debt</button></div>
+ <div class="hero">
+ <small>Remaining debt · active</small><div class="balance" id="debtLeft">RM 0</div>
+ <div class="row"><span>Total repayment</span><strong id="debtTotal">RM 0</strong></div>
+ <div class="bar" style="background:#ffffff40"><div id="debtFill" class="fill" style="background:white;width:0"></div></div>
+ <small id="debtPercent">0% paid</small>
+ </div>
+ <form id="debtForm" class="card" hidden onsubmit="submitDebt(event)">
+ <h2 id="debtFormTitle">Add debt</h2><input type="hidden" id="debtEditId">
+ <label for="debtName">Debt name</label><input id="debtName" required maxlength="150" placeholder="e.g. Personal Loan, Ibu &amp; Ayah">
+ <label for="debtOwner">Owner</label><select id="debtOwner"><option value="Husband">Syahmi</option><option value="Wife">Amilah</option><option value="Together">Together</option></select>
+ <label for="debtType">Repayment type</label><select id="debtType"><option value="Fixed">Fixed installment (bank, car, etc.)</option><option value="Flexible">Flexible (family, friends, etc.)</option></select>
+ <label for="debtOriginal">Total amount to repay (RM)</label><input type="number" id="debtOriginal" min="0.01" step="0.01" required inputmode="decimal">
+ <p class="muted" style="font-size:12px;margin-top:-7px">Use the agreed total repayment including applicable interest if tracking installments, not just loan principal. For family debt, use the agreed amount.</p>
+ <label for="debtOpening">Opening paid (RM)</label><input type="number" id="debtOpening" min="0" step="0.01" required inputmode="decimal" value="0">
+ <p class="muted" style="font-size:12px;margin-top:-7px">Only money already paid that will NOT be linked from recorded transactions. Avoid double counting.</p>
+ <label for="debtMonthly">Expected monthly payment (optional)</label><input id="debtMonthly" type="number" min="0" step="0.01" inputmode="decimal">
+ <label for="debtEnd">Target end date (optional)</label><input id="debtEnd" type="date">
+ <button type="submit" class="primary full">Save debt</button><button type="button" class="secondary full" style="margin-top:8px" onclick="closeDebtForm()">Cancel</button>
+ </form>
+ <div id="debtPanel" class="card" hidden><div class="row"><h2 id="debtPanelTitle"></h2><button class="secondary" onclick="el('debtPanel').hidden=true">Close</button></div><div id="debtPanelBody"></div></div>
+ <label class="row card" style="justify-content:flex-start"><input id="showArchived" type="checkbox" onchange="renderDebts()"> Show archived debts</label>
+ <div id="debtCards"></div>
+ <p class="muted" style="font-size:12px">Progress tracks recorded repayments and opening paid, not the bank's live outstanding principal or settlement quote.</p>
+</section>
+
+<section id="reports" class="page">
+ <h2>Financial Reports</h2>
+ <div class="card">
+ <label for="reportMode">Period</label><select id="reportMode" onchange="renderReport()"><option value="month">Monthly</option><option value="week">Weekly (Mon–Sun)</option><option value="year">Yearly</option><option value="custom">Custom dates</option></select>
+ <div id="reportMonthField"><label for="reportMonth">Choose month</label><input type="month" id="reportMonth" onchange="updateWeeks();renderReport()"></div>
+ <div id="reportWeekField" hidden><label for="reportWeek">Choose week</label><select id="reportWeek" onchange="renderReport()"></select><small>Full weeks may include dates from adjacent months.</small></div>
+ <div id="reportYearField" hidden><label for="reportYear">Choose year</label><input type="number" id="reportYear" min="1900" max="9999" onchange="renderReport()"></div>
+ <div id="reportCustomField" class="grid" hidden><div><label for="reportStart">From</label><input type="date" id="reportStart" onchange="renderReport()"></div><div><label for="reportEnd">To</label><input type="date" id="reportEnd" onchange="renderReport()"></div></div>
+ <label for="reportMember">Member</label><select id="reportMember" onchange="renderReport()"><option value="">Both members</option><option value="Husband">Syahmi</option><option value="Wife">Amilah</option></select>
+ <small id="reportDates"></small>
+ </div>
+ <div class="hero"><small>Net cash flow in selected period</small><div id="reportNet" class="balance">RM 0</div><div class="grid"><div><small>Income</small><div id="reportIncome" class="value">RM 0</div></div><div><small>Expenses</small><div id="reportExpense" class="value">RM 0</div></div></div></div>
+ <div class="card"><small>Debt payments (included in expenses)</small><div id="reportDebt" class="value">RM 0</div></div>
+ <div class="card"><h2>Spending breakdown</h2><div id="reportBreakdown"></div></div>
+ <div class="card"><div class="row"><h2>Transactions</h2><small id="reportCount"></small></div><div id="reportList"></div></div>
+</section>
 <!-- PROFILE PAGE -->
 
 <section id="profile" class="page">
@@ -727,7 +799,7 @@ label{
   <p>Amilah 💜 Syahmi Wallet</p>
 
   <small>
-   Version 3.0 — Premium Mobile Edition
+   Version 3.2 — Debt &amp; Analytics Edition
   </small>
 
   <p><small>Currency: MYR</small></p>
@@ -764,10 +836,8 @@ label{
   <span>◉</span>Budget
  </button>
 
- <button id="nav-profile"
-  onclick="showPage('profile')">
-  <span>♡</span>Profile
- </button>
+ <button id="nav-debts" onclick="showPage('debts')"><span>▣</span>Debts</button>
+ <button id="nav-reports" onclick="showPage('reports')"><span>▥</span>Reports</button>
 
 </nav>
 
@@ -870,6 +940,7 @@ const categories = {
   "Education",
   "Insurance",
   "Credit Card",
+  "Debt Payment",
   "Others"
  ]
 
@@ -892,6 +963,8 @@ function showPage(name){
  if(name==="history") renderHistory();
 
  if(name==="budget") loadBudget();
+ if(name==="debts") renderDebts();
+ if(name==="reports") renderReport();
 
  window.scrollTo(0,0);
 }
@@ -938,6 +1011,7 @@ function updateCategories(previous){
  });
 
  if(previous) select.value = previous;
+ refreshDebtOptions();
 }
 
 function openForm(type){
@@ -950,6 +1024,7 @@ function openForm(type){
  el("type").value = type;
  el("description").value = "";
  el("amount").value = "";
+ el("transactionDebt").value="";
 
  updateCategories();
  showPage("entry");
@@ -959,7 +1034,7 @@ function submitTransaction(event){
 
  event.preventDefault();
 
- if(saving) return;
+ if(saving||!loaded||debtBusy) return;
 
  saving = true;
 
@@ -976,7 +1051,8 @@ function submitTransaction(event){
   category:el("category").value,
   description:el("description").value,
   amount:el("amount").value,
-  account:el("account").value
+  account:el("account").value,
+  debtId:el("type").value==="Expense"?el("transactionDebt").value:""
  };
 
  const runner = walletRunner()
@@ -1013,6 +1089,7 @@ function submitTransaction(event){
 function loadData(){
 
  const request = ++dataRequest;
+ loaded=false;
 
  status("Updating...");
 
@@ -1022,13 +1099,15 @@ function loadData(){
 
   if(request!==dataRequest) return;
 
-  transactions = data.sort((a,b)=>
+  debts=data.debts; loaded=true;
+ transactions = data.transactions.sort((a,b)=>
    b.date.localeCompare(a.date)
   );
 
   renderDashboard();
   renderHistory();
   renderBudget();
+  refreshDebtOptions();renderDebts();renderReport();
 
   status("✓ Database connected");
 
@@ -1042,7 +1121,7 @@ function loadData(){
 
  })
 
- .getTransactionsV2();
+ .getWalletData();
 }
 
 function renderDashboard(){
@@ -1169,7 +1248,7 @@ function renderList(id,list){
   const detail = document.createElement("small");
 
   detail.textContent =
-   (names[t.member]||t.member)+" · "+t.date;
+   (names[t.member]||t.member)+" · "+t.date+(t.debtId?" · "+debtName(t.debtId):"");
 
   info.append(title,detail);
 
@@ -1263,6 +1342,8 @@ function fillForm(t,duplicate){
    ?"Others":t.category
  );
 
+ refreshDebtOptions(t.debtId||"");
+ if(duplicate&&t.debtId)refreshDebtOptions("");
  el("description").value = t.description;
  el("amount").value = t.amount;
 
@@ -1297,7 +1378,7 @@ function duplicateSelected(){
 
 function deleteSelected(){
 
- if(!selected||deleting) return;
+ if(!selected||deleting||debtBusy) return;
 
  const id = selected.id;
 
@@ -1456,7 +1537,7 @@ function remembered(){try{return localStorage.getItem(sessionKey)==='yes';}catch
 function remember(on){try{if(on)localStorage.setItem(sessionKey,'yes');else localStorage.removeItem(sessionKey);}catch(e){}}
 function loginLabel(){el('loginButton').textContent=remembered()?'Reconnect Wallet':'Continue with Google';}
 function gate(message){
- generation++; accessToken=""; clearTimeout(expiryTimer); transactions=[]; selected=null; budgetLimit=0; dataRequest++; budgetRequest++; saving=false; deleting=false;
+ generation++; accessToken=""; clearTimeout(expiryTimer); debts=[];loaded=false;debtBusy=false;selectedDebt="";closeDebtForm();el("debtPanel").hidden=true;el("debtPanelBody").replaceChildren();el("transactionDebt").replaceChildren();transactions=[];renderDebts();renderReport(); selected=null; budgetLimit=0; dataRequest++; budgetRequest++; saving=false; deleting=false;
  document.querySelector('.container').hidden=true; document.querySelector('.nav').hidden=true; el('loginGate').hidden=false; el('loginStatus').textContent=message; el('loginButton').disabled=!tokenClient; loginLabel(); closeMenu();
  el('saveButton').disabled=false; el('saveButton').textContent='Save Transaction'; el('budgetMonth').disabled=false; el('budgetAmount').value=''; el('description').value=''; el('amount').value=''; el('editId').value=''; clearFilters(); renderDashboard();
 }
@@ -1465,7 +1546,7 @@ function initWallet(){window.addEventListener('load',()=>{
  tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:async r=>{
  if(r.error||!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){gate('Write permission is required. Please sign in again.');return;}
  accessToken=r.access_token; expiresAt=Date.now()+Number(r.expires_in||3600)*1000; const g=++generation;
- try{await readRows('Transactions!A1:I1'); if(g!==generation)return; remember(true); clearTimeout(expiryTimer); el('loginGate').hidden=true; document.querySelector('.container').hidden=false; document.querySelector('.nav').hidden=false; showPage('home'); loadData(); expiryTimer=setTimeout(()=>gate('Session expired. Tap Reconnect Wallet.'),Math.max(0,expiresAt-Date.now()));}catch(e){gate(e.message);}
+ try{await ensureDebtSchema(); if(g!==generation)return; remember(true); clearTimeout(expiryTimer); el('loginGate').hidden=true; document.querySelector('.container').hidden=false; document.querySelector('.nav').hidden=false; showPage('home'); loadData(); expiryTimer=setTimeout(()=>gate('Session expired. Tap Reconnect Wallet.'),Math.max(0,expiresAt-Date.now()));}catch(e){gate(e.message);}
  },error_callback:e=>gate('Login error: '+e.type)}); el('loginButton').disabled=false; loginLabel(); el('loginStatus').textContent=remembered()?'Tap Reconnect to reuse your Google session.':'Please sign in to your family wallet.';
  });}
 function loginWallet(){if(tokenClient)tokenClient.requestAccessToken({prompt:remembered()?'':'select_account'});}
@@ -1484,15 +1565,156 @@ function monthString(v){return dateString(v).slice(0,7);}
 function valid(d){const a=Number(d.amount);if(!Number.isFinite(a)||a<.01||!['Husband','Wife'].includes(d.member)||!['Income','Expense'].includes(d.type)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!String(d.category||'').trim())throw Error('Invalid transaction.');const dt=new Date(d.date+'T00:00:00Z');if(!Number.isFinite(dt.getTime())||dt.toISOString().slice(0,10)!==d.date)throw Error('Invalid date.');return [d.date,d.member,d.type,String(d.category).slice(0,250),String(d.description||'').slice(0,250),Math.round(a*100)/100,String(d.account||'').slice(0,250)];}
 async function locate(id){const rows=await readRows('Transactions!A2:A');const i=rows.findIndex(r=>String(r[0])===String(id));if(i<0)throw Error('Transaction not found. Refresh and retry.');return i+2;}
 const operations={
- async getTransactionsV2(){return (await readRows('Transactions!A2:I')).filter(r=>r[0]).map(r=>({id:String(r[0]),date:dateString(r[1]),member:String(r[2]||''),type:String(r[3]||''),category:String(r[4]||''),description:String(r[5]||''),amount:Number(r[6])||0,account:String(r[7]||'')})).reverse();},
- async saveTransaction(d){await append('Transactions!A:I',[[crypto.randomUUID(),...valid(d),new Date().toISOString()]]);return true;},
- async updateTransaction(d){const values=valid(d),row=await locate(d.id);const check=await readRows('Transactions!A'+row);if(String(check[0]?.[0])!==String(d.id))throw Error('Transaction moved. Refresh and retry.');await put('Transactions!B'+row+':H'+row,[values]);return true;},
- async deleteTransaction(id){const row=await locate(id);const check=await readRows('Transactions!A'+row);if(String(check[0]?.[0])!==String(id))throw Error('Transaction moved. Refresh and retry.');await api(rangePath('Transactions!A'+row+':I'+row)+':clear','POST',{});return true;},
+ async getTransactionsV2(){return (await readRows('Transactions!A2:J')).filter(r=>r[0]).map(r=>({id:String(r[0]),date:dateString(r[1]),member:String(r[2]||''),type:String(r[3]||''),category:String(r[4]||''),description:String(r[5]||''),amount:Number(r[6])||0,account:String(r[7]||''),debtId:String(r[9]||'')})).reverse();},
+ async getWalletData(){const [transactions,debts]=await Promise.all([operations.getTransactionsV2(),getDebts()]);return {transactions,debts};},
+ async saveTransaction(d){const values=valid(d),debtId=await validateDebtLink(d);await append('Transactions!A:J',[[crypto.randomUUID(),...values,new Date().toISOString(),debtId]]);return true;},
+ async updateTransaction(d){const values=valid(d),debtId=await validateDebtLink(d),row=await locate(d.id);const check=await readRows('Transactions!A'+row+':J'+row);if(String(check[0]?.[0])!==String(d.id))throw Error('Transaction moved. Refresh and retry.');await api('/values:batchUpdate','POST',{valueInputOption:'RAW',data:[{range:'Transactions!B'+row+':H'+row,values:[values]},{range:'Transactions!J'+row,values:[[debtId]]}]});return true;},
+ async deleteTransaction(id){const row=await locate(id);const check=await readRows('Transactions!A'+row);if(String(check[0]?.[0])!==String(id))throw Error('Transaction moved. Refresh and retry.');await api(rangePath('Transactions!A'+row+':J'+row)+':clear','POST',{});return true;},
  async getBudgetV2(month){const rows=await readRows('Budget!A2:C');return Number(rows.find(r=>monthString(r[0])===month&&r[1]==='Total')?.[2])||0;},
  async saveBudgetV2(month,amount){amount=Number(amount);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Number.isFinite(amount)||amount<0)throw Error('Invalid budget.');const rows=await readRows('Budget!A2:C');const i=rows.findIndex(r=>monthString(r[0])===month&&r[1]==='Total');if(i>=0)await put('Budget!C'+(i+2),[[Math.round(amount*100)/100]]);else await append('Budget!A:C',[[month,'Total',Math.round(amount*100)/100]]);return true;}
 };
 function walletRunner(){let ok=()=>{},fail=()=>{};const runner={withSuccessHandler(fn){ok=fn;return runner;},withFailureHandler(fn){fail=fn;return runner;}};for(const name of Object.keys(operations))runner[name]=(...args)=>{const g=generation;Promise.resolve().then(()=>operations[name](...args)).then(v=>{if(g===generation)ok(v);}).catch(e=>{if(g===generation)fail(e);});};return runner;}
 
+// V3.2 debt and reporting features. Existing PaidAmount is the opening paid amount.
+let debts=[], debtBusy=false, selectedDebt='', loaded=false;
+const roundMoney=n=>Math.round(Number(n)*100)/100;
+const totalOf=rows=>roundMoney(rows.reduce((s,t)=>s+Number(t.amount||0),0));
+const ownerName=o=>names[o]|| (o==='Together'?'Together':o);
+const debtName=id=>debts.find(d=>d.id===id)?.name||'Debt';
+function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
+function btn(txt,fn,cls='secondary'){const b=node('button',txt,cls);b.type='button';b.onclick=fn;return b;}
+function progress(d){const payments=transactions.filter(t=>t.type==='Expense'&&t.debtId===d.id);const linked=totalOf(payments);const paid=roundMoney(d.opening+linked);return {payments,linked,paid,left:Math.max(0,roundMoney(d.total-paid)),pct:d.total>0?Math.min(100,Math.max(0,paid/d.total*100)):0,over:Math.max(0,roundMoney(paid-d.total))};}
+function refreshDebtOptions(preferred=el('transactionDebt').value){
+ const s=el('transactionDebt');s.replaceChildren(new Option('Not linked to debt',''));
+ for(const d of debts)if(!d.archived||d.id===preferred)s.add(new Option(d.name+' · '+ownerName(d.owner)+(d.archived?' (Archived)':''),d.id));
+ if(preferred&&!Array.from(s.options).some(o=>o.value===preferred))s.add(new Option('Existing debt link',preferred));
+ s.value=preferred||'';el('debtLinkField').hidden=el('type').value!=='Expense';
+ if(el('type').value!=='Expense')s.value='';
+}
+function renderDebts(){
+ const root=el('debtCards');root.replaceChildren();
+ const active=debts.filter(d=>!d.archived), list=el('showArchived').checked?debts:active;
+ const totals=active.reduce((v,d)=>{const p=progress(d);v.total+=d.total;v.paid+=Math.min(d.total,p.paid);v.left+=p.left;return v;},{total:0,paid:0,left:0});
+ el('debtTotal').textContent=money(totals.total);el('debtLeft').textContent=money(totals.left);
+ const percent=totals.total?totals.paid/totals.total*100:0;
+ el('debtPercent').textContent=percent.toFixed(1)+'% paid · '+(totals.total?(100-percent).toFixed(1):'0.0')+'% remaining';
+ el('debtFill').style.width=percent+'%';el('homeDebt').textContent=money(totals.left);el('homeDebtPct').textContent=percent.toFixed(1)+'% paid';
+ if(!list.length)root.append(node('div','No debts added. Add your first loan or family debt.','card muted'));
+ for(const d of list){
+  const p=progress(d), c=node('article',undefined,'card'), top=node('div',undefined,'row');
+  const title=node('div');title.append(node('h2',d.name),node('small',ownerName(d.owner)+' · '+d.type+(d.archived?' · Archived':'')));
+  top.append(title,btn('Edit',()=>openDebtForm(d)));c.append(top);
+  const details=node('div',undefined,'debt-metrics');
+  for(const [label,val] of [['Total to repay',money(d.total)],['Remaining',money(p.left)],['Paid so far',money(p.paid)],['Monthly payment',d.monthly?money(d.monthly):'Flexible / unset']]){
+   const x=node('div');x.append(node('small',label),node('div',val,'value'));details.append(x);
+  }
+  c.append(details,node('div',p.pct.toFixed(1)+'% paid · '+(100-p.pct).toFixed(1)+'% remaining','debt-progress-label'));
+  const bar=node('div',undefined,'bar'),fill=node('div',undefined,'fill');fill.style.width=p.pct+'%';bar.append(fill);c.append(bar);
+  c.append(node('small','Opening paid: '+money(d.opening)+' · Linked payments: '+money(p.linked)+(d.end?' · Target: '+d.end:'')));
+  if(p.over)c.append(node('p','Over recorded total: '+money(p.over)+'. Check your debt amount or payment links.','red'));
+  const actions=node('div',undefined,'debt-actions');
+  if(!d.archived)actions.append(btn('＋ Pay',()=>payDebt(d),'primary'),btn('Link old payments',()=>openLinks(d)));
+  actions.append(btn('Payment history',()=>openDebtHistory(d)),btn(d.archived?'Restore':'Archive',()=>archiveDebt(d)));
+  c.append(actions);root.append(c);
+ }
+}
+function openDebtForm(d){
+ if(!loaded||debtBusy||saving||deleting)return;
+ el('debtEditId').value=d?.id||'';el('debtFormTitle').textContent=d?'Edit debt':'Add debt';
+ el('debtName').value=d?.name||'';el('debtOwner').value=({Syahmi:'Husband',Amilah:'Wife',Joint:'Together'}[d?.owner]||d?.owner||'Husband');el('debtType').value=d?.type||'Fixed';
+ el('debtOriginal').value=d?.total??'';el('debtOpening').value=d?.opening??0;el('debtMonthly').value=d?.monthly||'';el('debtEnd').value=d?.end||'';
+ el('debtForm').hidden=false;el('debtPanel').hidden=true;el('debtForm').scrollIntoView({block:'start'});
+}
+function closeDebtForm(){el('debtForm').hidden=true;el('debtEditId').value='';for(const k of ['debtName','debtOriginal','debtOpening','debtMonthly','debtEnd'])el(k).value='';}
+function debtAction(fn,after){
+ if(debtBusy||saving||deleting||!loaded)return;debtBusy=true;const g=generation;
+ document.querySelectorAll('#debts button, #debts input[type=submit]').forEach(b=>b.disabled=true);
+ status('Updating debts...');
+ Promise.resolve().then(fn).then(()=>{if(g===generation){after?.();loadData();}}).catch(e=>{if(g===generation){status('Error: '+e.message);alert(e.message);}}).finally(()=>{if(g===generation){debtBusy=false;document.querySelectorAll('#debts button, #debts input[type=submit]').forEach(b=>b.disabled=false);}});
+}
+function submitDebt(e){
+ e.preventDefault();
+ const d={id:el('debtEditId').value,name:el('debtName').value.trim(),owner:el('debtOwner').value,type:el('debtType').value,total:Number(el('debtOriginal').value),opening:Number(el('debtOpening').value),monthly:Number(el('debtMonthly').value||0),end:el('debtEnd').value};
+ if(!d.name||!Number.isFinite(d.total)||d.total<=0||!Number.isFinite(d.opening)||d.opening<0||d.opening>d.total||!Number.isFinite(d.monthly)||d.monthly<0){alert('Check total, opening paid and monthly amount.');return;}
+ debtAction(()=>saveDebtRow(d),closeDebtForm);
+}
+function archiveDebt(d){
+ if(!confirm(d.archived?'Restore this debt?':'Archive this debt? Transactions and payment history will be kept.'))return;
+ debtAction(()=>setArchive(d.id,!d.archived));
+}
+function payDebt(d){
+ openForm('Expense');el('member').value=d.owner==='Wife'?'Wife':'Husband';
+ updateCategories('Debt Payment');el('transactionDebt').value=d.id;el('description').value=d.name+' payment';el('amount').focus();
+}
+function openDebtHistory(d){
+ closeDebtForm();el('debtPanel').hidden=false;el('debtPanelTitle').textContent=d.name+' · Payment history';
+ el('debtPanelBody').replaceChildren(node('p','Opening paid (outside linked transactions): '+money(d.opening)));
+ const list=node('div');list.id='debtHistoryList';el('debtPanelBody').append(list);renderList(list.id,progress(d).payments);el('debtPanel').scrollIntoView({block:'start'});
+}
+function openLinks(d){
+ closeDebtForm();selectedDebt=d.id;el('debtPanel').hidden=false;el('debtPanelTitle').textContent='Link past payments · '+d.name;
+ const root=el('debtPanelBody');root.replaceChildren(node('p','Select only payments for this debt. Already linked payments are excluded. Your recorded spending will not change. Avoid including them in Opening paid.'));
+ const search=node('input');search.placeholder='Search category, description, date';root.append(search);
+ const list=node('div',undefined,'link-list'), chosen=new Set();root.append(list);
+ const count=node('p','0 selected','muted');root.append(count);
+ const candidates=transactions.filter(t=>t.type==='Expense'&&!t.debtId);
+ function draw(){list.replaceChildren();const q=search.value.toLowerCase();for(const t of candidates.filter(t=>(t.category+' '+t.description+' '+t.date+' '+names[t.member]).toLowerCase().includes(q))){
+  const label=node('label',undefined,'link-row'),box=node('input');box.type='checkbox';box.checked=chosen.has(t.id);box.onchange=()=>{box.checked?chosen.add(t.id):chosen.delete(t.id);count.textContent=chosen.size+' selected · '+money(totalOf(candidates.filter(x=>chosen.has(x.id))));};
+  const desc=node('div');desc.append(node('strong',(t.description||t.category)+' · '+money(t.amount)),node('small',t.category+' · '+ownerName(t.member)+' · '+t.date));label.append(box,desc);list.append(label);
+ }if(!list.childElementCount)list.append(node('p','No matching unlinked expenses.','muted'));}
+ search.oninput=draw;draw();
+ root.append(btn('Link selected',()=>{if(!chosen.size){alert('Select at least one payment.');return;}if(!confirm('Link '+chosen.size+' existing transactions? No new expenses will be created.'))return;debtAction(()=>linkPast(d.id,[...chosen]),()=>{el('debtPanel').hidden=true;});},'primary full'));
+ el('debtPanel').scrollIntoView({block:'start'});
+}
+const toISO=d=>d.toISOString().slice(0,10);
+const dateUTC=s=>new Date(s+'T00:00:00Z');
+function addDays(s,n){const d=dateUTC(s);d.setUTCDate(d.getUTCDate()+n);return toISO(d);}
+function monthEnd(m){const [y,n]=m.split('-').map(Number);return toISO(new Date(Date.UTC(y,n,0)));}
+function weeksOf(m){const first=m+'-01',last=monthEnd(m),day=dateUTC(first).getUTCDay();let start=addDays(first,-((day+6)%7)),weeks=[];while(start<=last){weeks.push([start,addDays(start,6)]);start=addDays(start,7);}return weeks;}
+function updateWeeks(){const m=el('reportMonth').value;if(!m)return;const old=el('reportWeek').value, w=weeksOf(m);el('reportWeek').replaceChildren(...w.map(([s,e],i)=>new Option('Week '+(i+1)+' · '+s+' to '+e,s)));const now=today();el('reportWeek').value=w.some(x=>x[0]===old)?old:(w.find(([s,e])=>s<=now&&now<=e)?.[0]||w[0][0]);}
+function reportRange(){const mode=el('reportMode').value,m=el('reportMonth').value; if(mode==='week'){const s=el('reportWeek').value;return s?[s,addDays(s,6)]:null;}if(mode==='month')return m?[m+'-01',monthEnd(m)]:null;if(mode==='year'){const y=el('reportYear').value;return /^\d{4}$/.test(y)?[y+'-01-01',y+'-12-31']:null;}return [el('reportStart').value,el('reportEnd').value];}
+function renderReport(){
+ const mode=el('reportMode').value;el('reportMonthField').hidden=!['week','month'].includes(mode);el('reportWeekField').hidden=mode!=='week';el('reportYearField').hidden=mode!=='year';el('reportCustomField').hidden=mode!=='custom';
+ const range=reportRange(), member=el('reportMember').value;
+ let list=[];if(range&&range[0]&&range[1]&&range[0]<=range[1]){el('reportDates').textContent=range.join(' — ');list=transactions.filter(t=>t.date>=range[0]&&t.date<=range[1]&&(!member||t.member===member));}else el('reportDates').textContent='Choose a valid date range.';
+ const income=totalOf(list.filter(t=>t.type==='Income')), ex=list.filter(t=>t.type==='Expense'), expense=totalOf(ex);
+ el('reportIncome').textContent=money(income);el('reportExpense').textContent=money(expense);el('reportNet').textContent=money(income-expense);el('reportDebt').textContent=money(totalOf(ex.filter(t=>t.debtId)));
+ const group=Object.create(null);for(const t of ex)group[t.category]=(group[t.category]||0)+t.amount;
+ const root=el('reportBreakdown');root.replaceChildren();
+ for(const [k,v] of Object.entries(group).sort((a,b)=>b[1]-a[1])){const row=node('div',undefined,'row');row.append(node('span',k),node('strong',money(v)));const bar=node('div',undefined,'bar'),fill=node('div',undefined,'fill');fill.style.width=(expense?v/expense*100:0)+'%';bar.append(fill);root.append(row,bar);}
+ if(!ex.length)root.append(node('p','No expenses in this period.','muted'));
+ el('reportCount').textContent=list.length+' transactions';renderList('reportList',list);
+}
+async function ensureDebtSchema(){
+ const [tx,ds]=await Promise.all([readRows('Transactions!A1:J1'),readRows('Debts!A1:I1')]);
+ const base=['ID','DebtName','Owner','TotalDebt','PaidAmount','MonthlyPayment','EndDate'];
+ if(base.some((v,i)=>ds[0]?.[i]!==v))throw Error('Debts sheet headers differ. Restore the original Debts headers before using V3.2.');
+ if(tx[0]?.[9]&&tx[0][9]!=='DebtID')throw Error('Transactions column J is already used. Cannot add DebtID safely.');
+ if((ds[0]?.[7]&&ds[0][7]!=='DebtType')||(ds[0]?.[8]&&ds[0][8]!=='Archived'))throw Error('Debts columns H or I are already used.');
+ if(!tx[0]?.[9])await put('Transactions!J1',[['DebtID']]);
+ if(!ds[0]?.[7]||!ds[0]?.[8])await put('Debts!H1:I1',[['DebtType','Archived']]);
+}
+async function getDebts(){return (await readRows('Debts!A2:I')).filter(r=>r[0]).map(r=>({id:String(r[0]),name:String(r[1]||''),owner:String(r[2]||'Husband'),total:Number(r[3])||0,opening:Number(r[4])||0,monthly:Number(r[5])||0,end:dateString(r[6]),type:String(r[7]||'Fixed'),archived:r[8]===true||String(r[8]).toLowerCase()==='true'}));}
+async function debtRow(id){const rows=await readRows('Debts!A2:I');const i=rows.findIndex(r=>String(r[0])===id);if(i<0)throw Error('Debt not found. Refresh.');return {row:i+2,values:rows[i]};}
+async function saveDebtRow(d){
+ const row=d.id?await debtRow(d.id):null;
+ const vals=[d.id||crypto.randomUUID(),d.name,d.owner,roundMoney(d.total),roundMoney(d.opening),roundMoney(d.monthly),d.end,d.type,row?.values[8]??false];
+ if(row)await put('Debts!A'+row.row+':I'+row.row,[vals]);else await append('Debts!A:I',[vals]);
+}
+async function setArchive(id,on){const r=await debtRow(id);await put('Debts!I'+r.row,[[on]]);}
+async function linkPast(id,ids){
+ const d=await debtRow(id);if(d.values[8]===true||String(d.values[8]).toLowerCase()==='true')throw Error('This debt is archived.');
+ const rows=await readRows('Transactions!A2:J');const data=[];
+ for(const tid of new Set(ids)){const i=rows.findIndex(r=>String(r[0])===tid);if(i<0||rows[i][3]!=='Expense'||rows[i][9])throw Error('A selected payment has changed. Refresh and select again.');data.push({range:'Transactions!J'+(i+2),values:[[id]]});}
+ await api('/values:batchUpdate','POST',{valueInputOption:'RAW',data});
+}
+async function validateDebtLink(d){if(d.type!=='Expense'||!d.debtId)return '';const row=await debtRow(d.debtId);if((row.values[8]===true||String(row.values[8]).toLowerCase()==='true')&&!d.id)throw Error('This debt is archived.');return d.debtId;}
+
+el('reportMonth').value=today().slice(0,7);
+el('reportYear').value=today().slice(0,4);
+el('reportStart').value=today().slice(0,7)+'-01';
+el('reportEnd').value=today();
+updateWeeks();
 el("budgetMonth").value = today().slice(0,7);
 
 updateCategories();
