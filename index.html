@@ -439,6 +439,14 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
 .trend-label{white-space:nowrap;font-size:10px}
 .trend-value{font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #trendDetail{margin-top:12px;overflow-wrap:anywhere}
+
+/* V3.3.1: avoid native iOS month input overflow */
+.month-picker{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px;width:100%;min-width:0}
+.month-picker select{width:100%;min-width:0;max-width:100%;padding:12px 8px;box-sizing:border-box}
+input[type=date],input[type=week]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;contain:inline-size}
+#reportCustomField>div{overflow:hidden}
+.close-icon{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:26px;line-height:1;white-space:nowrap}
+#trendSelected,#debtPanelTitle{flex:1;min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -596,8 +604,7 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
 
  <label>Filter by Month</label>
 
- <input type="month" id="filterMonth"
-  onchange="renderHistory()">
+ <input type="hidden" id="filterMonth" onchange="renderHistory()"><div class="month-picker" id="filterMonthPicker"><select aria-label="Month"></select><select aria-label="Year"></select></div>
 
  <button class="secondary full"
   onclick="clearFilters()"
@@ -696,8 +703,7 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
 
   <label>Select Month</label>
 
-  <input type="month" id="budgetMonth"
-   onchange="loadBudget()">
+  <input type="hidden" id="budgetMonth" onchange="loadBudget()"><div class="month-picker" id="budgetMonthPicker"><select aria-label="Month"></select><select aria-label="Year"></select></div>
 
   <label>Spending Limit (RM)</label>
 
@@ -750,7 +756,7 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
  <label for="debtEnd">Target end date (optional)</label><input id="debtEnd" type="date">
  <button type="submit" class="primary full">Save debt</button><button type="button" class="secondary full" style="margin-top:8px" onclick="closeDebtForm()">Cancel</button>
  </form>
- <div id="debtPanel" class="card" hidden><div class="row"><h2 id="debtPanelTitle"></h2><button class="secondary" onclick="el('debtPanel').hidden=true">Close</button></div><div id="debtPanelBody"></div></div>
+ <div id="debtPanel" class="card" hidden><div class="row"><h2 id="debtPanelTitle"></h2><button class="secondary close-icon" aria-label="Close debt panel" onclick="el('debtPanel').hidden=true">×</button></div><div id="debtPanelBody"></div></div>
  <label class="row card" style="justify-content:flex-start"><input id="showArchived" type="checkbox" onchange="renderDebts()"> Show archived debts</label>
  <div id="debtCards"></div>
  <p class="muted" style="font-size:12px">Progress tracks recorded repayments and opening paid, not the bank's live outstanding principal or settlement quote.</p>
@@ -760,7 +766,7 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
  <h2>Financial Reports</h2>
  <div class="card">
  <label for="reportMode">Period</label><select id="reportMode" onchange="el('trendGroup').value=this.value==='year'?'month':'day';renderReport()"><option value="month">Monthly</option><option value="week">Weekly (Mon–Sun)</option><option value="year">Yearly</option><option value="custom">Custom dates</option></select>
- <div id="reportMonthField"><label for="reportMonth">Choose month</label><input type="month" id="reportMonth" onchange="updateWeeks();renderReport()"></div>
+ <div id="reportMonthField"><label for="reportMonth">Choose month</label><input type="hidden" id="reportMonth" onchange="updateWeeks();renderReport()"><div class="month-picker" id="reportMonthPicker"><select aria-label="Month"></select><select aria-label="Year"></select></div></div>
  <div id="reportWeekField" hidden><label for="reportWeek">Choose week</label><select id="reportWeek" onchange="renderReport()"></select><small>Full weeks may include dates from adjacent months.</small></div>
  <div id="reportYearField" hidden><label for="reportYear">Choose year</label><input type="number" id="reportYear" min="1900" max="9999" onchange="renderReport()"></div>
  <div id="reportCustomField" class="grid" hidden><div><label for="reportStart">From</label><input type="date" id="reportStart" onchange="renderReport()"></div><div><label for="reportEnd">To</label><input type="date" id="reportEnd" onchange="renderReport()"></div></div>
@@ -769,7 +775,7 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
  </div>
  <div class="hero"><small>Net cash flow in selected period</small><div id="reportNet" class="balance">RM 0</div><div class="grid"><div><small>Income</small><div id="reportIncome" class="value">RM 0</div></div><div><small>Expenses</small><div id="reportExpense" class="value">RM 0</div></div></div></div>
  <div class="card"><small>Debt payments (included in expenses)</small><div id="reportDebt" class="value">RM 0</div></div>
-<div class="card" id="trendCard"><h2>Financial Spending Trend</h2><div class="grid"><div><label for="trendGroup">Group by</label><select id="trendGroup" onchange="renderReport()"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select></div><div><label for="trendMetric">Show</label><select id="trendMetric" onchange="renderReport()"><option value="Expense">Expenses</option><option value="Income">Income</option><option value="net">Net cash flow</option></select></div></div><small id="trendScope"></small><div class="debt-metrics"><div><small>Average per group</small><div class="value" id="trendAvg">RM 0</div></div><div><small>Highest group</small><div class="value" id="trendMax">RM 0</div></div></div><div class="trend-scroll"><div class="trend-bars" id="trendBars"></div></div><small>Swipe to see more. Tap a bar to view transactions. Red bars indicate negative net cash flow.</small><div id="trendDetail" hidden><div class="row"><strong id="trendSelected"></strong><button class="secondary" onclick="el('trendDetail').hidden=true;el('trendBars').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))">Close</button></div><div id="trendList"></div></div></div>
+<div class="card" id="trendCard"><h2>Financial Spending Trend</h2><div class="grid"><div><label for="trendGroup">Group by</label><select id="trendGroup" onchange="renderReport()"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select></div><div><label for="trendMetric">Show</label><select id="trendMetric" onchange="renderReport()"><option value="Expense">Expenses</option><option value="Income">Income</option><option value="net">Net cash flow</option></select></div></div><small id="trendScope"></small><div class="debt-metrics"><div><small>Average per group</small><div class="value" id="trendAvg">RM 0</div></div><div><small>Highest group</small><div class="value" id="trendMax">RM 0</div></div></div><div class="trend-scroll"><div class="trend-bars" id="trendBars"></div></div><small>Swipe to see more. Tap a bar to view transactions. Red bars indicate negative net cash flow.</small><div id="trendDetail" hidden><div class="row"><strong id="trendSelected"></strong><button class="secondary close-icon" aria-label="Close transaction details" onclick="el('trendDetail').hidden=true;el('trendBars').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))">×</button></div><div id="trendList"></div></div></div>
  <div class="card"><h2>Spending breakdown</h2><div id="reportBreakdown"></div></div>
  <div class="card"><div class="row"><h2>Transactions</h2><small id="reportCount"></small></div><div id="reportList"></div></div>
 </section>
@@ -817,7 +823,7 @@ input::-webkit-date-and-time-value{text-align:left;min-width:0}
   <p>Amilah 💜 Syahmi Wallet</p>
 
   <small>
-   Version 3.3 — Smart Financial Analytics
+   Version 3.3.1 — UI Polish
   </small>
 
   <p><small>Currency: MYR</small></p>
@@ -1317,6 +1323,7 @@ function clearFilters(){
  el("filterMember").value = "";
  el("filterType").value = "";
  el("filterMonth").value = "";
+ syncMonthPicker("filterMonth");
 
  renderHistory();
 }
@@ -1713,7 +1720,7 @@ function renderTrend(range,list){
  for(const b of buckets){b.value=metric==='net'?roundMoney(totalOf(b.rows.filter(t=>t.type==='Income'))-totalOf(b.rows.filter(t=>t.type==='Expense'))):totalOf(b.rows.filter(t=>t.type===metric));}
  const values=buckets.map(b=>b.value),scale=Math.max(1,...values.map(Math.abs));
  el('trendAvg').textContent=money(values.reduce((a,b)=>a+b,0)/values.length);el('trendMax').textContent=money(Math.max(...values));
- for(const b of buckets){const button=node('button',undefined,'trend-col');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',b.start+' to '+b.end+': '+money(b.value));const track=node('div',undefined,'trend-track'),bar=node('div',undefined,'trend-bar'+(b.value<0?' negative':''));bar.style.height=(Math.abs(b.value)/scale*100)+'%';track.append(bar);button.append(node('span',Number(b.value).toLocaleString('en-MY',{maximumFractionDigits:0}),'trend-value'),track,node('span',b.label,'trend-label'));button.onclick=()=>{root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));button.setAttribute('aria-pressed','true');el('trendDetail').hidden=false;el('trendSelected').textContent=b.start+' — '+b.end+' · '+money(b.value);renderList('trendList',metric==='net'?b.rows:b.rows.filter(t=>t.type===metric));};root.append(button);}
+ for(const b of buckets){const button=node('button',undefined,'trend-col');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',b.start+' to '+b.end+': '+money(b.value));const track=node('div',undefined,'trend-track'),bar=node('div',undefined,'trend-bar'+(b.value<0?' negative':''));bar.style.height=(Math.abs(b.value)/scale*100)+'%';track.append(bar);button.append(node('span',Number(b.value).toLocaleString('en-MY',{maximumFractionDigits:0}),'trend-value'),track,node('span',b.label,'trend-label'));button.onclick=()=>{root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));button.setAttribute('aria-pressed','true');el('trendDetail').hidden=false;el('trendSelected').textContent=prettyReportDate(b.start)+' — '+prettyReportDate(b.end)+' · '+money(b.value);renderList('trendList',metric==='net'?b.rows:b.rows.filter(t=>t.type===metric));};root.append(button);}
 }
 
 function renderReport(){
@@ -1753,12 +1760,34 @@ async function linkPast(id,ids){
 }
 async function validateDebtLink(d){if(d.type!=='Expense'||!d.debtId)return '';const row=await debtRow(d.debtId);if((row.values[8]===true||String(row.values[8]).toLowerCase()==='true')&&!d.id)throw Error('This debt is archived.');return d.debtId;}
 
+function prettyReportDate(s){return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function syncMonthPicker(id){
+ const input=el(id), [month,year]=el(id+'Picker').querySelectorAll('select');
+ const [y,m]=input.value.split('-');
+ if(y&&!Array.from(year.options).some(o=>o.value===y))year.add(new Option(y,y));
+ month.value=m||'';year.value=y||String(new Date().getFullYear());
+ month.disabled=year.disabled=input.disabled;
+}
+function initMonthPickers(){
+ for(const id of ['filterMonth','budgetMonth','reportMonth']){
+ const input=el(id),[month,year]=el(id+'Picker').querySelectorAll('select');
+ if(id==='filterMonth')month.add(new Option('All months',''));
+ for(let i=1;i<=12;i++)month.add(new Option(new Date(2020,i-1,1).toLocaleDateString('en-GB',{month:'long'}),String(i).padStart(2,'0')));
+ for(let y=1900;y<=new Date().getFullYear()+30;y++)year.add(new Option(String(y),String(y)));
+ const change=()=>{input.value=month.value?year.value+'-'+month.value:'';input.dispatchEvent(new Event('change'));};
+ month.addEventListener('change',change);year.addEventListener('change',change);
+ new MutationObserver(()=>syncMonthPicker(id)).observe(input,{attributes:true,attributeFilter:['disabled','value']});
+ syncMonthPicker(id);
+ }
+}
+
 el('reportMonth').value=today().slice(0,7);
 el('reportYear').value=today().slice(0,4);
 el('reportStart').value=today().slice(0,7)+'-01';
 el('reportEnd').value=today();
 updateWeeks();
 el("budgetMonth").value = today().slice(0,7);
+initMonthPickers();
 
 updateCategories();
 
